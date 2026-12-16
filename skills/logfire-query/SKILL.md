@@ -172,7 +172,7 @@ FROM records WHERE is_exception GROUP BY service_name ORDER BY errors DESC
 
 If the user explicitly asks for both analysis and a Logfire link, finish the query analysis first, then use a Logfire link only for the known result:
 
-- For a known `trace_id`, use `logfire mcp link trace <trace-id> --project <project>` with the same target/org and machine flags. It returns a durable URL. Read `logfire-ui` for browser targeting; do not request a secret handoff ticket through a generic tool call.
+- For a known `trace_id`, use `logfire mcp link trace <trace-id> --project <project>` with the same target/org and machine flags. It returns a durable URL. See `logfire-ui` for how to open it.
 - For a project/filter view, use the `logfire-ui` routing rules.
 - Do not open the browser unless the user asked to open the link.
 
