@@ -1,7 +1,7 @@
 {
   "name": "ai",
-  "description": "Build production-grade AI agents with Pydantic AI — tools, capabilities, structured output, streaming, and testing patterns — and port existing agents over from LangChain, the OpenAI Agents SDK, Google ADK, Mastra, Agno, Pi, the Claude Agent SDK, and the Vercel AI SDK",
-  "version": "0.1.0",
+  "description": "Build production-grade AI agents with Pydantic AI — tools, capabilities, structured output, streaming, and testing patterns — review existing Pydantic AI repos for built-in adoption and upgrades, and port existing agents over from LangChain, the OpenAI Agents SDK, Google ADK, Mastra, Agno, Pi, the Claude Agent SDK, and the Vercel AI SDK",
+  "version": "0.1.1",
   "author": {
     "name": "Pydantic",
     "email": "support@pydantic.dev"

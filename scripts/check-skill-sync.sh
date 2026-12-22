@@ -38,6 +38,10 @@ while IFS= read -r skill; do
 done <<< "$logfire_skills"
 
 check_dir_sync \
+    plugins/ai/skills/advising-pydantic-ai-repos \
+    skills/advising-pydantic-ai-repos
+
+check_dir_sync \
     plugins/ai/skills/building-pydantic-ai-agents \
     skills/building-pydantic-ai-agents
 

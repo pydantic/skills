@@ -59,6 +59,9 @@ class UpstreamSyncTests(unittest.TestCase):
             "args = sys.argv[1:]\n"
             "if 'clone' in args:\n"
             "    name = args[-2].rsplit('/', 1)[-1].removesuffix('.git')\n"
+            "    fail_repos = {r for r in os.environ.get('FAIL_CLONE_REPOS', '').split(',') if r}\n"
+            "    if name in fail_repos:\n"
+            "        sys.exit(128)\n"
             "    shutil.copytree(pathlib.Path(os.environ['FIXTURE_UPSTREAMS']) / name, args[-1])\n"
             "elif args[-2:] == ['rev-parse', 'HEAD']:\n"
             "    print('a' * 40)\n"
@@ -105,6 +108,42 @@ class UpstreamSyncTests(unittest.TestCase):
         self.assertIn("pydantic/logfire-cli@aaaaaaa", summary)
         self.assertNotIn("**logfire-query**", summary)
         self.assertNotIn("**logfire-ui**", summary)
+
+    def test_skips_inaccessible_logfire_cli_and_syncs_public_upstreams(self):
+        self.environment["FAIL_CLONE_REPOS"] = "logfire-cli"
+        result = self.run_sync()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Skipping logfire-coding-agents", result.stderr)
+        for prefix in ("plugins/logfire/skills", "skills"):
+            cli_mirror = self.root / prefix / "logfire-coding-agents"
+            self.assertEqual((cli_mirror / "SKILL.md").read_text(), "local content\n")
+            self.assertTrue((cli_mirror / "obsolete.md").exists())
+        for name, owner in self.sources.items():
+            if owner["repository"] in {"pydantic/skills", "pydantic/logfire-cli"}:
+                continue
+            for prefix in ("plugins/logfire/skills", "skills"):
+                mirror = self.root / prefix / name
+                expected = f"source: {owner['repository']}/{owner['path']}\n"
+                self.assertEqual((mirror / "SKILL.md").read_text(), expected)
+                self.assertFalse((mirror / "obsolete.md").exists())
+        for prefix in ("plugins/ai/skills", "skills"):
+            advising = self.root / prefix / "advising-pydantic-ai-repos" / "SKILL.md"
+            self.assertEqual(
+                advising.read_text(),
+                "source: pydantic/pydantic-ai/pydantic_ai_slim/pydantic_ai/.agents/skills/advising-pydantic-ai-repos\n",
+            )
+        summary = Path(self.environment["SUMMARY_FILE"]).read_text()
+        self.assertIn(
+            "- **logfire-coding-agents**: skipped (`pydantic/logfire-cli` is not publicly accessible)",
+            summary,
+        )
+        self.assertIn("advising-pydantic-ai-repos", summary)
+        self.assertIn("pydantic-ai-harness", summary)
+
+    def test_fails_when_public_upstream_clone_fails(self):
+        self.environment["FAIL_CLONE_REPOS"] = "pydantic-ai"
+        result = self.run_sync()
+        self.assertNotEqual(result.returncode, 0)
 
     def test_invalid_owner_fails_before_changing_any_mirror(self):
         self.sources["logfire-frontend"]["path"] = "../logfire-frontend"

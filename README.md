@@ -100,6 +100,7 @@ artifacts; do not maintain copies in this repository.
 | [logfire-coding-agents](skills/logfire-coding-agents/)               | Record Claude/Codex sessions or configure coding-agent Gateway routing             |
 | [logfire-frontend](skills/logfire-frontend/)                         | Browser errors, Web Vitals, and session replays                                    |
 | [logfire-gateway](skills/logfire-gateway/)                           | Route application model calls through Pydantic AI Gateway                          |
+| [advising-pydantic-ai-repos](skills/advising-pydantic-ai-repos/)   | Review a Pydantic AI repo for built-in replacements, upgrades, and risks            |
 | [building-pydantic-ai-agents](skills/building-pydantic-ai-agents/) | Build LLM-powered agents with Pydantic AI — tools, capabilities, streaming, testing |
 | [pydantic-ai-harness](skills/pydantic-ai-harness/)                 | Extend Pydantic AI agents with harness capabilities: coding agents, Code Mode, sub-agents, memory |
 | [pydantic](skills/pydantic/)                                       | Validate and serialize data with Pydantic models, constraints, and custom validators |
