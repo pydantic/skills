@@ -12,11 +12,22 @@ set -euo pipefail
 # be updated explicitly so the change goes through review.
 
 TMP_BASE="${RUNNER_TEMP:-${TMPDIR:-/tmp}}"
-WORKDIR="$(mktemp -d "${TMP_BASE%/}/skill-sync.XXXXXX")"
+WORKDIR="$(cd "$(mktemp -d "${TMP_BASE%/}/skill-sync.XXXXXX")" && pwd)"
+EMPTY_HOME="$WORKDIR/empty-home"
+mkdir -p "$EMPTY_HOME"
 trap 'rm -rf "$WORKDIR"' EXIT
 
 SUMMARY_FILE="${SUMMARY_FILE:-$TMP_BASE/sync-summary.md}"
 : > "$SUMMARY_FILE"
+
+record_skipped_skill() {
+    local skill_name="$1"
+    local upstream_repo="$2"
+    echo "::warning::Skipping $skill_name: $upstream_repo is not publicly accessible for unauthenticated sync" >&2
+    printf -- "- **%s**: skipped (\`%s\` is not publicly accessible)\n" \
+        "$skill_name" "$upstream_repo" \
+        >> "$SUMMARY_FILE"
+}
 
 sync_skill() {
     local upstream_repo="$1"
@@ -30,32 +41,44 @@ sync_skill() {
     unavailable_marker="$clone_dir.unavailable"
 
     if [ -f "$unavailable_marker" ]; then
-        echo "::warning::Skipping $skill_name: $upstream_repo is not publicly accessible for unauthenticated sync" >&2
-        printf -- "- **%s**: skipped (\`%s\` is not publicly accessible)\n" \
-            "$skill_name" "$upstream_repo" \
-            >> "$SUMMARY_FILE"
+        record_skipped_skill "$skill_name" "$upstream_repo"
         return 0
     fi
 
     if [ ! -d "$clone_dir" ]; then
         echo "Cloning $upstream_repo..."
-        # Explicitly disable credentials and extra headers so clones stay
-        # strictly unauthenticated in both CI and local dev environments.
-        if ! GIT_TERMINAL_PROMPT=0 git \
-            -c credential.helper= \
-            -c credential.https://github.com.helper= \
-            -c http.https://github.com/.extraheader= \
-            clone --depth=1 \
-            "https://github.com/$upstream_repo.git" "$clone_dir"; then
+        # Isolate the clone environment and disable all credential/config sources
+        # (GIT_ASKPASS, SSH_ASKPASS, ~/.gitconfig insteadOf, ~/.netrc, local
+        # .git/config extraheader, etc.) so clones stay strictly unauthenticated
+        # in both CI and local developer environments.
+        if ! (
+            cd "$WORKDIR" && env \
+                -u GIT_ASKPASS \
+                -u SSH_ASKPASS \
+                -u GIT_CONFIG_PARAMETERS \
+                -u GIT_CONFIG_COUNT \
+                -u GIT_DIR \
+                -u GIT_WORK_TREE \
+                HOME="$EMPTY_HOME" \
+                XDG_CONFIG_HOME="$EMPTY_HOME" \
+                GIT_CONFIG_GLOBAL=/dev/null \
+                GIT_CONFIG_NOSYSTEM=1 \
+                GIT_TERMINAL_PROMPT=0 \
+                git \
+                -c credential.helper= \
+                -c credential.https://github.com.helper= \
+                -c core.askPass= \
+                -c http.extraheader= \
+                -c http.https://github.com/.extraheader= \
+                clone --depth=1 \
+                "https://github.com/$upstream_repo.git" "$clone_dir"
+        ); then
             rm -rf "$clone_dir"
             # pydantic/logfire-cli is an internal repository; skip it rather than
             # failing the entire sync or requiring private credentials in public CI.
             if [ "$upstream_repo" = "pydantic/logfire-cli" ]; then
                 : > "$unavailable_marker"
-                echo "::warning::Skipping $skill_name: $upstream_repo is not publicly accessible for unauthenticated sync" >&2
-                printf -- "- **%s**: skipped (\`%s\` is not publicly accessible)\n" \
-                    "$skill_name" "$upstream_repo" \
-                    >> "$SUMMARY_FILE"
+                record_skipped_skill "$skill_name" "$upstream_repo"
                 return 0
             fi
             exit 1
