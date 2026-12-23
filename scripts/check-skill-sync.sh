@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Ensure standalone skills/ copies stay byte-identical to plugin sources.
+# Ensure standalone skills/ copies stay byte-identical to plugin sources, and
+# that Claude Code plugin manifests omit pinned versions.
 #
 # A recursive diff enforces the "plugin dir == standalone dir" invariant for
 # each skill without depending on a hand-curated file list, which would go stale
@@ -9,16 +10,9 @@ set -euo pipefail
 
 exit_code=0
 
-# Claude Code resolves relative-path plugins in this Git-hosted marketplace by
-# commit SHA when no explicit version is set. Pinning a version would prevent
-# `claude plugin update` from picking up synced skill changes between bumps.
-shopt -s nullglob
-for manifest in .claude-plugin/marketplace.json plugins/*/.claude-plugin/plugin.json; do
-    if grep -q '"version"[[:space:]]*:' "$manifest"; then
-        echo "PINNED Claude plugin version: $manifest (omit version so Claude Code tracks the Git commit SHA)"
-        exit_code=1
-    fi
-done
+if ! python3 scripts/check_claude_plugin_versions.py; then
+    exit_code=1
+fi
 
 check_dir_sync() {
     local plugin_dir="$1"
