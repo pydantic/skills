@@ -18,6 +18,7 @@ Synced skills are owned by the library they document. Libraries host those skill
 | `logfire-gateway` | [`pydantic/logfire`](https://github.com/pydantic/logfire) — `logfire-sdk/logfire/.agents/skills/logfire-gateway/` |
 | `logfire-query` | This repository — `plugins/logfire/skills/logfire-query/` (native MCP workflow) |
 | `logfire-ui` | This repository — `plugins/logfire/skills/logfire-ui/` (native MCP/browser workflow) |
+| `advising-pydantic-ai-repos` | [`pydantic/pydantic-ai`](https://github.com/pydantic/pydantic-ai) — `pydantic_ai_slim/pydantic_ai/.agents/skills/advising-pydantic-ai-repos/` |
 | `building-pydantic-ai-agents` | [`pydantic/pydantic-ai`](https://github.com/pydantic/pydantic-ai) — `pydantic_ai_slim/pydantic_ai/.agents/skills/building-pydantic-ai-agents/` |
 | `migrating-agno-to-pydantic-ai` | [`pydantic/pydantic-ai`](https://github.com/pydantic/pydantic-ai) — `pydantic_ai_slim/pydantic_ai/.agents/skills/migrating-agno-to-pydantic-ai/` |
 | `migrating-claude-agent-sdk-to-pydantic-ai` | [`pydantic/pydantic-ai`](https://github.com/pydantic/pydantic-ai) — `pydantic_ai_slim/pydantic_ai/.agents/skills/migrating-claude-agent-sdk-to-pydantic-ai/` |
@@ -31,7 +32,7 @@ Synced skills are owned by the library they document. Libraries host those skill
 | `migrating-deep-agents-to-pydantic-ai-harness` | [`pydantic/pydantic-ai`](https://github.com/pydantic/pydantic-ai) — `src/pydantic_ai_harness/pydantic_ai_harness/.agents/skills/migrating-deep-agents-to-pydantic-ai-harness/` |
 | `pydantic` | [`pydantic/pydantic`](https://github.com/pydantic/pydantic) — `.agents/skills/pydantic/` |
 
-A daily workflow (`.github/workflows/sync-from-upstream.yml`) clones each upstream listed above, runs `rsync -a --delete` into both destinations, and opens a PR. CI (`scripts/check-skill-sync.sh`) enforces that plugin and standalone skill copies stay byte-identical.
+A daily workflow (`.github/workflows/sync-from-upstream.yml`) clones each public upstream listed above, runs `rsync -a --delete` into both destinations, and opens a PR. Because `pydantic/logfire-cli` is an internal repository, the unauthenticated sync skips `logfire-coding-agents` with a warning instead of failing the run. CI (`scripts/check-skill-sync.sh`) enforces that plugin and standalone skill copies stay byte-identical.
 
 `scripts/logfire-skill-sources.json` is the executable ownership map for the
 Logfire catalog. Both upstream sync and mirror validation use it. CI also
