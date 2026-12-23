@@ -32,7 +32,9 @@ Synced skills are owned by the library they document. Libraries host those skill
 | `migrating-deep-agents-to-pydantic-ai-harness` | [`pydantic/pydantic-ai`](https://github.com/pydantic/pydantic-ai) — `src/pydantic_ai_harness/pydantic_ai_harness/.agents/skills/migrating-deep-agents-to-pydantic-ai-harness/` |
 | `pydantic` | [`pydantic/pydantic`](https://github.com/pydantic/pydantic) — `.agents/skills/pydantic/` |
 
-A daily workflow (`.github/workflows/sync-from-upstream.yml`) clones each public upstream listed above, runs `rsync -a --delete` into both destinations, and opens a PR. Because `pydantic/logfire-cli` is an internal repository, the unauthenticated sync skips `logfire-coding-agents` with a warning instead of failing the run. CI (`scripts/check-skill-sync.sh`) enforces that plugin and standalone skill copies stay byte-identical.
+A daily workflow (`.github/workflows/sync-from-upstream.yml`) clones each public upstream listed above, runs `rsync -a --delete` into both destinations, and opens a PR. Because `pydantic/logfire-cli` is an internal repository, the unauthenticated sync skips `logfire-coding-agents` with a warning instead of failing the run. CI (`scripts/check-skill-sync.sh`) enforces that plugin and standalone skill copies stay byte-identical and that Claude Code plugin manifests omit pinned versions.
+
+Claude Code plugin manifests (`.claude-plugin/marketplace.json` and `plugins/*/.claude-plugin/plugin.json`) intentionally omit `"version"` so Claude Code versions each relative-path plugin by Git commit SHA and delivers every merged skill sync after refreshing the marketplace (`claude plugin marketplace update pydantic-skills` + `claude plugin update`). Codex and Cursor plugin manifests keep explicit versions.
 
 `scripts/logfire-skill-sources.json` is the executable ownership map for the
 Logfire catalog. Both upstream sync and mirror validation use it. CI also

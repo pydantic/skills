@@ -141,7 +141,7 @@ A value saved in Claude's user settings can override this shell value. Check
 the URL reported by `claude mcp get plugin:logfire:logfire`, or use
 `/logfire:connect` to reconcile the endpoint before authenticating.
 
-This needs plugin version 0.1.4 or later; on earlier versions the URL is hardcoded. Run
+This needs a commit-SHA build (or semver 0.1.4 or later); on earlier semver versions the URL is hardcoded. Run
 `claude plugin list` to see the installed version and the marketplace it came from, then update
 and restart Claude Code:
 

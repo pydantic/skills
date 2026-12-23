@@ -1,7 +1,6 @@
 {
   "name": "logfire",
   "description": "Instrument applications and infrastructure, investigate telemetry, and manage Pydantic Logfire workflows across Python, TypeScript, Rust, or any language.",
-  "version": "0.1.7",
   "author": {
     "name": "Pydantic",
     "email": "support@pydantic.dev"
