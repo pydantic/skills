@@ -9,6 +9,17 @@ set -euo pipefail
 
 exit_code=0
 
+# Claude Code resolves relative-path plugins in this Git-hosted marketplace by
+# commit SHA when no explicit version is set. Pinning a version would prevent
+# `claude plugin update` from picking up synced skill changes between bumps.
+shopt -s nullglob
+for manifest in .claude-plugin/marketplace.json plugins/*/.claude-plugin/plugin.json; do
+    if grep -q '"version"[[:space:]]*:' "$manifest"; then
+        echo "PINNED Claude plugin version: $manifest (omit version so Claude Code tracks the Git commit SHA)"
+        exit_code=1
+    fi
+done
+
 check_dir_sync() {
     local plugin_dir="$1"
     local standalone_dir="$2"

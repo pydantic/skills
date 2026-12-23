@@ -10,7 +10,6 @@
     {
       "name": "logfire",
       "description": "Instrument applications and infrastructure, investigate telemetry, and manage Pydantic Logfire workflows across Python, TypeScript, Rust, or any language.",
-      "version": "0.1.7",
       "author": {
         "name": "Pydantic",
         "email": "support@pydantic.dev"
@@ -22,7 +21,6 @@
     {
       "name": "ai",
       "description": "Build production-grade AI agents with Pydantic AI — tools, capabilities, structured output, streaming, and testing patterns — review existing Pydantic AI repos for built-in adoption and upgrades, and port existing agents over from LangChain, the OpenAI Agents SDK, Google ADK, Mastra, Agno, Pi, the Claude Agent SDK, and the Vercel AI SDK",
-      "version": "0.1.1",
       "author": {
         "name": "Pydantic",
         "email": "support@pydantic.dev"
@@ -34,7 +32,6 @@
     {
       "name": "pydantic-ai-harness",
       "description": "Extend Pydantic AI agents with batteries-included capabilities from pydantic-ai-harness — coding agents and sandboxed workspaces, Code Mode, sub-agents and planning, memory, context management, and guardrails — and port LangChain Deep Agents applications over to the harness",
-      "version": "0.1.0",
       "author": {
         "name": "Pydantic",
         "email": "support@pydantic.dev"
@@ -46,7 +43,6 @@
     {
       "name": "pydantic",
       "description": "Validate and serialize data with Pydantic — modeling patterns, constraints, custom validators, coercion, and discriminated unions",
-      "version": "0.1.0",
       "author": {
         "name": "Pydantic",
         "email": "support@pydantic.dev"
