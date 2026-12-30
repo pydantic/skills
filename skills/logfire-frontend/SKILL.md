@@ -54,8 +54,8 @@ sampling, and metric capture are separate decisions. Do not promise that
 `minLevel` filters automatic spans, that a trace sampler retains an entire browser
 session, or that every handled application failure is captured automatically.
 
-Session replay is Early Access; check availability for the target organization
-and keep an existing application rollout flag. Mask text and inputs, leave
+Session replay is in beta and available on every plan. If the application already
+has a rollout flag for it, keep the flag. Mask text and inputs, leave
 console capture off, and block sensitive regions before recording them. Review
 attributes and URLs separately from visible-text masking. Add normalized route
 templates and opaque user IDs only when useful; names and emails are optional

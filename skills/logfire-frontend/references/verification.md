@@ -86,8 +86,8 @@ never an ingestion check.
 
 - **No browser errors:** check whether the exception was caught, whether its
   reporting handler ran, and whether head/tail sampling discarded its trace.
-- **No replay:** check Early Access availability, actual recorder mode/sample
-  choice, minimum duration, failed imports, content blockers, CSP, and upload
+- **No replay:** check the actual recorder mode/sample choice,
+  minimum duration, failed imports, content blockers, CSP, and upload
   authentication. A sampled-off controller is not a transport failure.
 - **Replay exists but no matching spans:** check the exact app/project, shared
   `session.id`, recording time bounds, retention, and trace sampling. Error-only
